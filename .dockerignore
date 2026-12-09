@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.env
+**/.env.*
+**/docker-compose*.yml
+**/Dockerfile*
+**/*.md
+**/*.http
+LICENSE.txt

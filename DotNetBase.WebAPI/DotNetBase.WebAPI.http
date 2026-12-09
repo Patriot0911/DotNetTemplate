@@ -1,0 +1,36 @@
+@Host = http://localhost:5240
+
+GET {{Host}}/api/examples
+Accept: application/json
+
+###
+
+GET {{Host}}/api/examples/1
+Accept: application/json
+
+###
+
+POST {{Host}}/api/examples
+Content-Type: application/json
+
+{
+  "name": "First example",
+  "description": "Created from .http file"
+}
+
+###
+
+PUT {{Host}}/api/examples/1
+Content-Type: application/json
+
+{
+  "name": "Renamed example",
+  "description": null,
+  "isActive": false
+}
+
+###
+
+DELETE {{Host}}/api/examples/1
+
+###

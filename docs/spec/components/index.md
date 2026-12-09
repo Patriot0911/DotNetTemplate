@@ -1,0 +1,10 @@
+# Components Index
+
+Cross-cutting code used by many modules. New file: [../../templates/component.md](../../templates/component.md).
+
+| Component | File | Read when |
+|---|---|---|
+| Auth | [auth.md](auth.md) | JWT issuing/validation, roles, `SysAuthorize`, current user |
+| Error handling | [error-handling.md](error-handling.md) | Exception → HTTP status mapping, ProblemDetails format |
+| Validation pipeline | [validation-pipeline.md](validation-pipeline.md) | Mediator setup, FluentValidation pre-processor, new pipeline steps |
+| Repository | [repository.md](repository.md) | `IRepository<T>` / `RepositoryBase<T>` contract, tracking behaviour |
