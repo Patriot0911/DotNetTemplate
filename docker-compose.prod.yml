@@ -21,6 +21,11 @@ services:
       JWT__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-15}
       JWT__RefreshTokenDays: ${JWT_REFRESH_TOKEN_DAYS:-14}
       JWT__ValidateSession: ${JWT_VALIDATE_SESSION:-false}
+      RateLimiting__Login__PermitLimit: ${RATE_LIMIT_LOGIN_PERMITS:-10}
+      RateLimiting__Login__WindowSeconds: ${RATE_LIMIT_LOGIN_WINDOW_SECONDS:-60}
+      RateLimiting__Register__PermitLimit: ${RATE_LIMIT_REGISTER_PERMITS:-5}
+      RateLimiting__Register__WindowSeconds: ${RATE_LIMIT_REGISTER_WINDOW_SECONDS:-300}
+      ForwardedHeaders__Enabled: ${FORWARDED_HEADERS_ENABLED:-false}
       AutoMapper__Key: ${AUTOMAPPER_KEY:-}
       Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
     ports:

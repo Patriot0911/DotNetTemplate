@@ -47,5 +47,4 @@ Access token (short JWT, stateless) + refresh token (opaque, stored as SHA-256 h
 
 - Expired/revoked rows are never deleted; add a cleanup job when volume matters.
 - Refresh token is returned in the JSON body; for browser clients consider an HttpOnly cookie.
-- No rate limiting on `login`/`register`/`refresh`.
 - Strict reuse detection: two tabs refreshing simultaneously with the same token will end that session.

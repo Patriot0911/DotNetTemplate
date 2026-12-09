@@ -46,6 +46,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient();
 
+builder.Services.AddForwardedHeadersSupport(builder.Configuration);
+builder.Services.AddRateLimiting(builder.Configuration);
+
 builder.Services.AddAutoMapperProfiles(builder.Configuration);
 builder.Services.AddApplication();
 
@@ -63,6 +66,9 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 }
 
+// Must run first so RemoteIpAddress / scheme reflect the real client.
+app.UseForwardedHeadersSupport();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -74,6 +80,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

@@ -12,6 +12,9 @@ Sources (later wins): `appsettings.json` â†’ `appsettings.{Environment}.json` â†
 | `JWT:AccessTokenMinutes` | no | `15` | Access token lifetime |
 | `JWT:RefreshTokenDays` | no | `14` | Refresh token lifetime |
 | `JWT:ValidateSession` | no | `false` | Check session revocation on every request (1 DB query) |
+| `RateLimiting:Login:PermitLimit` / `:WindowSeconds` | no | `10` / `60` | Login attempts per client IP per sliding window |
+| `RateLimiting:Register:PermitLimit` / `:WindowSeconds` | no | `5` / `300` | Registrations per client IP per sliding window |
+| `ForwardedHeaders:Enabled` | no | `false` | Use `X-Forwarded-For`/`-Proto` for client IP. Enable ONLY behind a reverse proxy |
 | `AutoMapper:Key` | prod | empty (license warning) | `AutoMapperConfiguration` |
 | `Database:MigrateOnStartup` | no | `false` | `Program.cs`, applies EF migrations on start |
 | `ASPNETCORE_ENVIRONMENT` | no | `Production` | Swagger + EF detailed errors only in `Development` |
@@ -30,5 +33,8 @@ Defined in `.env.example`, consumed by `docker-compose.*.yml`.
 | `JWT_ACCESS_TOKEN_MINUTES` | `JWT__AccessTokenMinutes` | prod (default `15`) |
 | `JWT_REFRESH_TOKEN_DAYS` | `JWT__RefreshTokenDays` | prod (default `14`) |
 | `JWT_VALIDATE_SESSION` | `JWT__ValidateSession` | prod (default `false`) |
+| `RATE_LIMIT_LOGIN_PERMITS`, `RATE_LIMIT_LOGIN_WINDOW_SECONDS` | `RateLimiting__Login__*` | prod (default `10` / `60`) |
+| `RATE_LIMIT_REGISTER_PERMITS`, `RATE_LIMIT_REGISTER_WINDOW_SECONDS` | `RateLimiting__Register__*` | prod (default `5` / `300`) |
+| `FORWARDED_HEADERS_ENABLED` | `ForwardedHeaders__Enabled` | prod (default `false`) |
 | `AUTOMAPPER_KEY` | `AutoMapper__Key` | prod |
 | `MIGRATE_ON_STARTUP` | `Database__MigrateOnStartup` | prod (default `true`) |

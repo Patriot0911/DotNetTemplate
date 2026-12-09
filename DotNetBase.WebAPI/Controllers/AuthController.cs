@@ -6,8 +6,10 @@ using DotNetBase.Application.Features.Auth.Commands.Register;
 using DotNetBase.Application.Features.Auth.Queries.GetCurrentUser;
 using DotNetBase.Domain.Models.Auth;
 using DotNetBase.WebAPI.Attributes;
+using DotNetBase.WebAPI.Configurations;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DotNetBase.WebAPI.Controllers
 {
@@ -16,10 +18,12 @@ namespace DotNetBase.WebAPI.Controllers
     public class AuthController(ISender sender) : ControllerBase
     {
         [HttpPost("register")]
+        [EnableRateLimiting(RateLimitPolicies.Register)]
         public ValueTask<AuthResponse> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
             => sender.Send(new RegisterCommand(request), cancellationToken);
 
         [HttpPost("login")]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
         public ValueTask<AuthResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
             => sender.Send(new LoginCommand(request), cancellationToken);
 

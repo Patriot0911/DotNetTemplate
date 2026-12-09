@@ -73,7 +73,7 @@ Base route: `api/auth`.
 
 `AuthResponse`: `accessToken`, `accessTokenExpiresAt`, `refreshToken`, `refreshTokenExpiresAt`, `user` (`UserResponse`: `id`, `email`, `displayName`, `role`, `createdAt`, `lastLoginAt`).
 
-Errors: 400 validation, 401 invalid credentials/token, 409 duplicate email.
+Errors: 400 validation, 401 invalid credentials/token, 409 duplicate email, 429 rate limit (`login`, `register`; see [../components/rate-limiting.md](../components/rate-limiting.md)).
 
 ## Open questions
 

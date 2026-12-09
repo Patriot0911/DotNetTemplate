@@ -243,6 +243,17 @@ If an already-used refresh token is presented again, the API treats it as stolen
 
 **Logout and session validation.** By default an access token stays valid after logout until it expires. Set `JWT:ValidateSession=true` to reject it straight away. This costs one database query per authenticated request.
 
+**Rate limits.** `login` and `register` are limited per client IP:
+
+- `login`: 10 requests per minute by default.
+- `register`: 5 requests per 5 minutes by default.
+
+When a client goes over the limit, the API returns `429` with a `Retry-After` header. To change the limits, set `RateLimiting:Login` and `RateLimiting:Register`.
+
+If the API runs behind a reverse proxy, also set `ForwardedHeaders:Enabled=true`. Without it the API sees the proxy's IP, so all clients share one limit. Turn it on only when clients cannot reach the API directly. Otherwise they can fake their IP in the `X-Forwarded-For` header and get around the limits.
+
+Details: [docs/spec/components/rate-limiting.md](docs/spec/components/rate-limiting.md).
+
 To protect an endpoint:
 
 - `[SysAuthorize]` requires an authenticated user. Otherwise the request gets 401.

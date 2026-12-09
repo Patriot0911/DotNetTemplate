@@ -30,7 +30,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 - Postgres has no published port; reachable only as `postgres:5432` inside the compose network.
 - Compose fails fast if `POSTGRES_PASSWORD` or `JWT_SECRET` is empty.
 - Migrations applied on startup (`MIGRATE_ON_STARTUP=true`).
-- HTTP only; TLS must be terminated by a reverse proxy in front of `api`.
+- HTTP only; TLS must be terminated by a reverse proxy in front of `api`. With a proxy, set `FORWARDED_HEADERS_ENABLED=true` and stop publishing `API_PORT` publicly, so rate limits see real client IPs and cannot be spoofed ([../components/rate-limiting.md](../components/rate-limiting.md)).
 - Swagger disabled (`ASPNETCORE_ENVIRONMENT=Production`).
 
 All variables: [configuration.md](configuration.md).
