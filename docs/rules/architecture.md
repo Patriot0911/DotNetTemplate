@@ -7,7 +7,7 @@
 | `DotNetBase.Domain` | Entities, enums, request/response models, `BaseEntity` | nothing |
 | `DotNetBase.Persistence` | `ApplicationDbContext`, EF configurations, repositories, infrastructure services (JWT, current user, HTTP clients) | Domain |
 | `DotNetBase.Application` | Features (CQRS), validators, AutoMapper profiles, app exceptions | Domain, Persistence |
-| `DotNetBase.WebAPI` | Controllers, auth/Swagger setup, exception handler, `Program.cs` | Application, Persistence |
+| `DotNetBase.WebAPI` | Controllers, SignalR hubs + hub filters, auth/Swagger setup, exception handler, `Program.cs` | Application, Persistence |
 
 - MUST NOT add references against this direction.
 - Domain MUST stay free of NuGet dependencies (BCL only).
@@ -28,6 +28,8 @@
 | Mapping profile | `Application/Mappers/<Feature>MappingProfile.cs` |
 | App exception | `Application/Common/Exceptions/` |
 | Controller | `WebAPI/Controllers/<Feature>Controller.cs` |
+| SignalR hub / hub filter | `WebAPI/Realtime/Hubs/<Name>Hub.cs` / `WebAPI/Realtime/Filters/` ([realtime.md](realtime.md)) |
+| Hub client contract (server → client events) | `Application/Common/Realtime/I<Name>Client.cs` |
 | Host config (auth, swagger, ...) | `WebAPI/Configurations/` |
 
 ## Dependency injection

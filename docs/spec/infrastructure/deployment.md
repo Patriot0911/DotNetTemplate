@@ -32,5 +32,6 @@ docker compose -f docker-compose.prod.yml up -d --build
 - Migrations applied on startup (`MIGRATE_ON_STARTUP=true`).
 - HTTP only; TLS must be terminated by a reverse proxy in front of `api`. With a proxy, set `FORWARDED_HEADERS_ENABLED=true` and stop publishing `API_PORT` publicly, so rate limits see real client IPs and cannot be spoofed ([../components/rate-limiting.md](../components/rate-limiting.md)).
 - Swagger disabled (`ASPNETCORE_ENVIRONMENT=Production`).
+- SignalR (`/hubs/*`): the reverse proxy MUST forward WebSocket upgrades (`Upgrade` / `Connection` headers) and use a read timeout above `Realtime:ClientTimeoutIntervalSeconds`. Hub URLs carry `access_token` in the query: the proxy MUST NOT log query strings for `/hubs/*`. One API instance only until scale-out is set up ([../components/realtime.md](../components/realtime.md)).
 
 All variables: [configuration.md](configuration.md).

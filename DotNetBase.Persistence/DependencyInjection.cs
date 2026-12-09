@@ -26,6 +26,7 @@ namespace DotNetBase.Persistence
 
         private static void AddServices(this IServiceCollection services)
         {
+            services.AddScoped<ICurrentPrincipalAccessor, CurrentPrincipalAccessor>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddSingleton<JwtAuthOptions>();
             services.AddSingleton<IJwtTokenService, JwtTokenService>();

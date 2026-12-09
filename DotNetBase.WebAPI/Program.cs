@@ -52,6 +52,8 @@ builder.Services.AddRateLimiting(builder.Configuration);
 builder.Services.AddAutoMapperProfiles(builder.Configuration);
 builder.Services.AddApplication();
 
+builder.Services.AddRealtime(builder.Configuration, builder.Environment);
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -83,5 +85,6 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapRealtimeHubs();
 
 app.Run();

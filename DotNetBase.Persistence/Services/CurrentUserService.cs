@@ -1,13 +1,12 @@
 using DotNetBase.Persistence.Helpers;
 using DotNetBase.Persistence.Interfaces;
-using Microsoft.AspNetCore.Http;
 
 namespace DotNetBase.Persistence.Services
 {
-    public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+    public class CurrentUserService(ICurrentPrincipalAccessor principalAccessor) : ICurrentUserService
     {
         private string? Claim(string type) =>
-            httpContextAccessor.HttpContext?.User?.FindFirst(type)?.Value;
+            principalAccessor.Principal?.FindFirst(type)?.Value;
 
         public int? UserId =>
             int.TryParse(Claim(AuthClaims.UserId), out var id) ? id : null;

@@ -14,6 +14,9 @@ Sources (later wins): `appsettings.json` → `appsettings.{Environment}.json` �
 | `JWT:ValidateSession` | no | `false` | Check session revocation on every request (1 DB query) |
 | `RateLimiting:Login:PermitLimit` / `:WindowSeconds` | no | `10` / `60` | Login attempts per client IP per sliding window |
 | `RateLimiting:Register:PermitLimit` / `:WindowSeconds` | no | `5` / `300` | Registrations per client IP per sliding window |
+| `Realtime:KeepAliveIntervalSeconds` / `:ClientTimeoutIntervalSeconds` | no | `15` / `30` | SignalR ping interval / client timeout; timeout MUST be ≥ 2 × keep-alive |
+| `Realtime:MaximumReceiveMessageSizeBytes` | no | `32768` | Max incoming hub message |
+| `Realtime:MaximumParallelInvocationsPerClient` | no | `1` | Concurrent hub calls per connection |
 | `ForwardedHeaders:Enabled` | no | `false` | Use `X-Forwarded-For`/`-Proto` for client IP. Enable ONLY behind a reverse proxy |
 | `AutoMapper:Key` | prod | empty (license warning) | `AutoMapperConfiguration` |
 | `Database:MigrateOnStartup` | no | `false` | `Program.cs`, applies EF migrations on start |

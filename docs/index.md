@@ -27,6 +27,7 @@ Keywords: **MUST** = mandatory, **SHOULD** = default unless there is a stated re
 | [rules/persistence.md](rules/persistence.md) | Entities, EF configurations, repositories, migrations |
 | [rules/api.md](rules/api.md) | Controllers, routes, HTTP status codes, DTOs |
 | [rules/security.md](rules/security.md) | Auth, roles, secrets, config values |
+| [rules/realtime.md](rules/realtime.md) | SignalR hubs, hub methods, server → client events |
 | [rules/docs.md](rules/docs.md) | Creating or updating files in `docs/` |
 
 ### Specifications (what exists)
