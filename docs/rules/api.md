@@ -16,8 +16,9 @@
 | POST (create) | 201 + body + `Location` via `CreatedAtAction` |
 | PUT (update) | 200 + updated body |
 | DELETE | 204, no body |
+| POST (action, not a resource create, e.g. `login`, `refresh`) | 200 + body, or 204 if no body |
 
-Errors are produced by `GlobalExceptionHandler` as ProblemDetails (400/401/404/500). See [../spec/components/error-handling.md](../spec/components/error-handling.md).
+Errors are produced by `GlobalExceptionHandler` as ProblemDetails (400/401/404/409/500). Missing role → 403 from `[SysAuthorize]`. See [../spec/components/error-handling.md](../spec/components/error-handling.md).
 
 ## Contracts
 

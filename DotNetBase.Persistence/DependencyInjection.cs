@@ -20,13 +20,16 @@ namespace DotNetBase.Persistence
         private static void AddRepositories(this IServiceCollection services)
         {
             services.AddScoped<IExampleRepository, ExampleRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         }
 
         private static void AddServices(this IServiceCollection services)
         {
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddSingleton<JwtAuthOptions>();
-            services.AddSingleton<JwtTokenService>();
+            services.AddSingleton<IJwtTokenService, JwtTokenService>();
+            services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
             // Register typed HTTP clients for external APIs here, e.g.:
             // services.AddHttpClient<IExternalApi, ExternalApi>(c => c.BaseAddress = new Uri("https://example.com/api/"));

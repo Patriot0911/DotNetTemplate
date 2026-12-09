@@ -1,9 +1,10 @@
-﻿
-namespace DotNetBase.Persistence.Interfaces
+﻿namespace DotNetBase.Persistence.Interfaces
 {
     public interface ICurrentUserService
     {
-        public int? UserId { get; }
-        public string? DisplayName { get; }
+        int? UserId { get; }
+        string? Email { get; }
+        string? DisplayName { get; }
+        Guid? SessionId { get; }
     }
 }

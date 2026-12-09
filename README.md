@@ -2,7 +2,10 @@
 
 A starter template for ASP.NET Core Web APIs on .NET 10. It is split into layers (Domain, Application, Persistence, WebAPI) and comes with the usual infrastructure already set up: CQRS through Mediator, request validation, EF Core with PostgreSQL, JWT authentication, AutoMapper, Swagger and Docker.
 
-It has no business logic of its own. The only feature, `Example`, is a placeholder CRUD that shows how a feature passes through every layer. Copy it when you add your own features, then delete it.
+It has no business logic of its own. It ships with two features:
+
+- **Auth** is ready to use. It covers users, registration, login, refresh-token rotation and logout.
+- **Example** is a placeholder CRUD that shows how a feature passes through every layer. Copy it when you add your own features, then delete it.
 
 ## Stack
 
@@ -13,7 +16,7 @@ It has no business logic of its own. The only feature, `Example`, is a placehold
 | Validation | FluentValidation (runs as a Mediator pre-processor) |
 | ORM / database | EF Core 10 + Npgsql (PostgreSQL) |
 | Mapping | AutoMapper |
-| Auth | JWT Bearer (access and refresh tokens, role-based attribute) |
+| Auth | Short-lived JWT access tokens. Opaque refresh tokens, stored as hashes and rotated on every use, with reuse detection. Role-based attribute. |
 | API docs | Swashbuckle (Swagger UI, Development only) |
 | Errors | `IExceptionHandler` that returns RFC 9110 ProblemDetails |
 
@@ -31,8 +34,8 @@ DotNetBase.Persistence/     Data access and infrastructure services
   Configurations/             IEntityTypeConfiguration<T> (picked up automatically)
   Interfaces/                 IRepository<T>, repository interfaces, ICurrentUserService
   Repositories/               RepositoryBase<T> and concrete repositories
-  Services/                   JwtTokenService, CurrentUserService
-  Helpers/                    JwtAuthOptions, EnumHelper
+  Services/                   JwtTokenService, PasswordHasher, CurrentUserService
+  Helpers/                    JwtAuthOptions, AuthClaims, RefreshTokenHelper
   DependencyInjection.cs      AddInfrastructure()
 
 DotNetBase.Application/     Use cases (CQRS)
@@ -218,14 +221,40 @@ To map a new exception type, add a case to `MapException`.
 
 ### Authentication and authorization
 
-- `JwtTokenService.GenerateAccessToken(roles, userId, displayName)` issues 15-minute access tokens. `GenerateRefreshToken(userId)` issues 2-day refresh tokens.
-- The template has no login endpoint, because how users sign in depends on the project. Write one that checks the user's credentials and returns the tokens from `JwtTokenService`.
-- To protect an endpoint:
-  - `[SysAuthorize]` requires an authenticated user.
-  - `[SysAuthorize(AuthRole.Admin)]` requires one of the listed roles.
-  - `[Authorize(Policy = AuthConfiguration.RefreshPolicy)]` accepts only refresh tokens, for a token-refresh endpoint.
-- To read the current user in a handler, inject `ICurrentUserService` (`UserId`, `DisplayName`).
+The `api/auth` endpoints are ready to use:
+
+| Endpoint | What it does |
+|---|---|
+| `POST /register` | Creates a user and returns a token pair. |
+| `POST /login` | Returns a token pair. |
+| `POST /refresh` | Exchanges a refresh token for a new pair. |
+| `POST /logout` | Ends the current session. |
+| `POST /logout-all` | Ends all of the user's sessions. |
+| `GET /me` | Returns the current user. |
+
+**How the tokens work.** After login or registration the client gets two tokens:
+
+- The **access token** is a short-lived JWT, valid for 15 minutes by default. Send it as `Authorization: Bearer <token>`.
+- The **refresh token** is a random string, valid for 14 days by default. The database stores only its SHA-256 hash.
+
+When the access token expires, the client calls `/refresh` with the refresh token. The response contains a new pair, and the old refresh token stops working. Keep the newest refresh token after every refresh.
+
+If an already-used refresh token is presented again, the API treats it as stolen and ends the whole session.
+
+**Logout and session validation.** By default an access token stays valid after logout until it expires. Set `JWT:ValidateSession=true` to reject it straight away. This costs one database query per authenticated request.
+
+To protect an endpoint:
+
+- `[SysAuthorize]` requires an authenticated user. Otherwise the request gets 401.
+- `[SysAuthorize(AuthRole.Admin)]` also requires one of the listed roles. Otherwise the request gets 403.
+
+Other notes:
+
+- To read the current user in a handler, inject `ICurrentUserService` (`UserId`, `Email`, `DisplayName`, `SessionId`).
 - Add roles to `Domain/Enums/AuthRole.cs`.
+- New users always get the `User` role. To make the first admin, update the `Role` column in the `Users` table.
+
+Full details: [docs/spec/modules/auth.md](docs/spec/modules/auth.md) and [docs/spec/components/auth.md](docs/spec/components/auth.md).
 
 ### Registering services
 

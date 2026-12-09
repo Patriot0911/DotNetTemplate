@@ -1,4 +1,5 @@
 using DotNetBase.Domain.Entities;
+using DotNetBase.Domain.Entities.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace DotNetBase.Persistence.Contexts
@@ -6,6 +7,8 @@ namespace DotNetBase.Persistence.Contexts
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
     {
         public DbSet<Example> Examples { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

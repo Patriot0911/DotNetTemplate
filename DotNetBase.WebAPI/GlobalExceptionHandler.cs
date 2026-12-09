@@ -42,7 +42,8 @@ namespace DotNetBase.WebAPI
                     }
                 ),
                 NotFoundException ex => (StatusCodes.Status404NotFound, ex.Message, new Dictionary<string, object?>()),
-                UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized", new Dictionary<string, object?>()),
+                ConflictException ex => (StatusCodes.Status409Conflict, ex.Message, new Dictionary<string, object?>()),
+                UnauthorizedAccessException ex => (StatusCodes.Status401Unauthorized, ex.Message, new Dictionary<string, object?>()),
                 _ => (StatusCodes.Status500InternalServerError, exception.Message, new Dictionary<string, object?>())
             };
         }

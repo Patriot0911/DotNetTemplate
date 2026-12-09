@@ -34,3 +34,57 @@ Content-Type: application/json
 DELETE {{Host}}/api/examples/1
 
 ###
+
+### ---------- Auth ----------
+# Run "register" or "login", then copy the tokens into the variables below.
+@accessToken = paste-access-token
+@refreshToken = paste-refresh-token
+
+POST {{Host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Secret123",
+  "displayName": "Test User"
+}
+
+###
+
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Secret123"
+}
+
+###
+
+GET {{Host}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+###
+
+POST {{Host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+POST {{Host}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+POST {{Host}}/api/auth/logout-all
+Authorization: Bearer {{accessToken}}
+
+###
