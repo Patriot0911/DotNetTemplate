@@ -31,11 +31,13 @@ Table `Examples`, entity `Example : BaseEntity`.
 
 | Message | Type | Validation | Behaviour |
 |---|---|---|---|
-| `GetAllExamplesQuery` | Query → `ExampleResponse[]` | none | All rows ordered by `Id`, projected with `ProjectTo` |
-| `GetExampleByIdQuery(Id)` | Query → `ExampleResponse` | `Id > 0` | 404 if missing |
+| `GetAllExamplesQuery` | Query → `ExampleResponse[]` | none | All rows ordered by `Id`, projected with `ProjectTo`; cached (`CacheKeys.Examples.All`) |
+| `GetExampleByIdQuery(Id)` | Query → `ExampleResponse` | `Id > 0` | 404 if missing (not cached); cached (`CacheKeys.Examples.ById`) |
 | `CreateExampleCommand(Model)` | Command → `ExampleResponse` | `Name` required ≤200, `Description` ≤2000 | `IsActive = true` |
 | `UpdateExampleCommand(Id, Model)` | Command → `ExampleResponse` | `Id > 0` + same as create | Overwrites `Name`, `Description`, `IsActive`; sets `UpdatedAt`; 404 if missing |
 | `DeleteExampleCommand(Id)` | Command → `Unit` | `Id > 0` | Hard delete; 404 if missing |
+
+Caching: group `CacheKeys.Examples` (`CachePolicies.Default`), keys in `DotNetBase.Application/Common/Caching/CacheKeys.Examples.cs`. Create / update / delete invalidate the whole group after `SaveChangesAsync`. See [../components/caching.md](../components/caching.md).
 
 ## API
 

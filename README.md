@@ -1,6 +1,6 @@
 # DotNetBase
 
-A starter template for ASP.NET Core Web APIs on .NET 10. It is split into layers (Domain, Application, Persistence, WebAPI) and comes with the usual infrastructure already set up: CQRS through Mediator, request validation, EF Core with PostgreSQL, JWT authentication, AutoMapper, Swagger and Docker.
+A starter template for ASP.NET Core Web APIs on .NET 10. It is split into layers (Domain, Application, Persistence, WebAPI) and comes with the usual infrastructure already set up: CQRS through Mediator, request validation, EF Core with PostgreSQL, JWT authentication, Redis caching, AutoMapper, Swagger and Docker.
 
 It has no business logic of its own. It ships with two features:
 
@@ -15,6 +15,7 @@ It has no business logic of its own. It ships with two features:
 | CQRS / messaging | [Mediator](https://github.com/martinothamar/Mediator) (source-generated) |
 | Validation | FluentValidation (runs as a Mediator pre-processor) |
 | ORM / database | EF Core 10 + Npgsql (PostgreSQL) |
+| Caching | HybridCache: in-memory L1 + Redis L2, typed keys and invalidation groups |
 | Mapping | AutoMapper |
 | Auth | Short-lived JWT access tokens. Opaque refresh tokens, stored as hashes and rotated on every use, with reuse detection. Role-based attribute. |
 | API docs | Swashbuckle (Swagger UI, Development only) |
@@ -32,9 +33,10 @@ DotNetBase.Domain/          Entities, enums, request/response models. No depende
 DotNetBase.Persistence/     Data access and infrastructure services
   Contexts/                   ApplicationDbContext
   Configurations/             IEntityTypeConfiguration<T> (picked up automatically)
-  Interfaces/                 IRepository<T>, repository interfaces, ICurrentUserService
+  Interfaces/                 IRepository<T>, repository interfaces, ICurrentUserService, ICacheService
   Repositories/               RepositoryBase<T> and concrete repositories
-  Services/                   JwtTokenService, PasswordHasher, CurrentUserService
+  Caching/                    CacheKey<T>, CacheGroup, CachePolicy / CachePolicies
+  Services/                   JwtTokenService, PasswordHasher, CurrentUserService, CacheService
   Helpers/                    JwtAuthOptions, AuthClaims, RefreshTokenHelper
   DependencyInjection.cs      AddInfrastructure()
 
@@ -43,6 +45,7 @@ DotNetBase.Application/     Use cases (CQRS)
     Commands/<Name>/          Command, CommandValidator, CommandHandler
     Queries/<Name>/           Query, QueryValidator, QueryHandler
   Mappers/                    AutoMapper profiles (picked up automatically)
+  Common/Caching/             CacheKeys catalog (one file per group)
   Common/Exceptions/          NotFoundException, ...
   Common/Processors/          ValidationPreProcessor
   DependencyInjection.cs      AddApplication()
@@ -57,8 +60,8 @@ DotNetBase.WebAPI/          HTTP host
   DotNetBase.WebAPI.http      Ready-made requests for the Example endpoints
 
 Dockerfile                  Multi-stage build of the API image
-docker-compose.dev.yml      Development: backing services only (PostgreSQL)
-docker-compose.prod.yml     Production: API + PostgreSQL
+docker-compose.dev.yml      Development: backing services only (PostgreSQL, Redis)
+docker-compose.prod.yml     Production: API + PostgreSQL + Redis
 .env.example                Variables for both compose files (copy to .env)
 ```
 
@@ -137,9 +140,10 @@ cd ..
 | `JWT:Secret` | yes | HMAC-SHA256 signing key, at least 32 bytes. |
 | `JWT:Issuer` | no | Defaults to `DotNetBase`. |
 | `ConnectionStrings:DefaultConnection` | yes | PostgreSQL connection string. |
+| `ConnectionStrings:Redis` | no | Redis for the L2 cache. Defaults to `localhost:6379`; empty means in-process cache only. |
 | `AutoMapper:Key` | production | Without it AutoMapper logs a license warning at startup. Development and testing are allowed. |
 
-### 4. Start PostgreSQL
+### 4. Start PostgreSQL and Redis
 
 The dev compose file runs only the backing services. The API itself runs on your machine (`dotnet run` or your IDE), so you keep hot reload and the debugger.
 
@@ -147,7 +151,7 @@ The dev compose file runs only the backing services. The API itself runs on your
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-With no `.env` file the database uses `postgres` / `postgres` on port `5432`, which matches the connection string in step 3. If port 5432 is already taken, set `POSTGRES_PORT` in `.env` and change the port in the connection string to match.
+With no `.env` file the database uses `postgres` / `postgres` on port `5432`, which matches the connection string in step 3. Redis listens on port `6379` without a password (`REDIS_PORT` to change it). If port 5432 is already taken, set `POSTGRES_PORT` in `.env` and change the port in the connection string to match.
 
 Stop it with `docker compose -f docker-compose.dev.yml down`. Add `-v` to also delete the database volume.
 
@@ -219,6 +223,17 @@ To map a new exception type, add a case to `MapException`.
 - `GetFirst(...)` returns a tracked entity. Use it when you modify the entity and then call `SaveChangesAsync()`.
 - `BeginTransactionAsync(...)` is available for operations that span several repositories.
 
+### Caching
+
+Inject `ICacheService` into a handler and use the typed keys from `Application/Common/Caching/CacheKeys.*.cs`:
+
+```csharp
+return await cache.GetOrCreateAsync(CacheKeys.Examples.ById(id), async ct => /* load */, cancellationToken);
+await cache.RemoveGroupAsync(CacheKeys.Examples.Group, cancellationToken); // after SaveChangesAsync
+```
+
+Keys belong to a `CacheGroup` with a lifetime preset (`CachePolicies.Static` for static dictionaries, `Default`, `Short`). Add a group as a new `CacheKeys.<Group>.cs` file. Details: [docs/spec/components/caching.md](docs/spec/components/caching.md).
+
 ### Authentication and authorization
 
 The `api/auth` endpoints are ready to use:
@@ -275,20 +290,20 @@ Full details: [docs/spec/modules/auth.md](docs/spec/modules/auth.md) and [docs/s
 
 ## Production deployment (Docker Compose)
 
-`docker-compose.prod.yml` builds the API image from the `Dockerfile` and runs it together with PostgreSQL.
+`docker-compose.prod.yml` builds the API image from the `Dockerfile` and runs it together with PostgreSQL and Redis.
 
 ```bash
 cp .env.example .env
-# Fill in at least POSTGRES_PASSWORD and JWT_SECRET (e.g. `openssl rand -base64 48`)
+# Fill in at least POSTGRES_PASSWORD, REDIS_PASSWORD and JWT_SECRET (e.g. `openssl rand -base64 48`)
 
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 How the stack behaves:
 
-- **Startup order:** the API waits until PostgreSQL passes its health check.
-- **Required secrets:** Compose refuses to start if `POSTGRES_PASSWORD` or `JWT_SECRET` is empty.
-- **Database access:** the database has no published port, so only the API can reach it, over the compose network. The API listens on `API_PORT` (default `8080`).
+- **Startup order:** the API waits until PostgreSQL and Redis pass their health checks.
+- **Required secrets:** Compose refuses to start if `POSTGRES_PASSWORD`, `REDIS_PASSWORD` or `JWT_SECRET` is empty.
+- **Database access:** the database and Redis have no published ports, so only the API can reach them, over the compose network. The API listens on `API_PORT` (default `8080`).
 - **Migrations:** when `MIGRATE_ON_STARTUP=true` (the default), the API applies pending EF Core migrations on startup. This is controlled by the `Database:MigrateOnStartup` setting. Set it to `false` if you run migrations from a CI/CD step instead.
 - **HTTPS:** the container serves plain HTTP. Put a reverse proxy (nginx, Traefik, Caddy, ...) in front of it to terminate TLS.
 - **Swagger:** it is disabled, because the environment is `Production`.

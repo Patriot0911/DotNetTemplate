@@ -7,6 +7,9 @@ Sources (later wins): `appsettings.json` → `appsettings.{Environment}.json` �
 | Key | Required | Default | Used by |
 |---|---|---|---|
 | `ConnectionStrings:DefaultConnection` | yes | local placeholder | `Program.cs` → `UseNpgsql` |
+| `ConnectionStrings:Redis` | no (prod: yes) | `localhost:6379,abortConnect=false` | Redis L2 cache; empty = in-process cache only ([../components/caching.md](../components/caching.md)) |
+| `Caching:KeyPrefix` | no | `dotnetbase:` | Prefix of every Redis key |
+| `Caching:MaximumPayloadBytes` | no | `1048576` | Larger values are not cached |
 | `JWT:Secret` | yes | – (throws on use) | `JwtAuthOptions`; ≥32 bytes |
 | `JWT:Issuer` | no | `DotNetBase` | `JwtAuthOptions` |
 | `JWT:AccessTokenMinutes` | no | `15` | Access token lifetime |
@@ -30,6 +33,10 @@ Defined in `.env.example`, consumed by `docker-compose.*.yml`.
 |---|---|---|
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Postgres container + connection string | dev, prod |
 | `POSTGRES_PORT` | host port of DB | dev |
+| `REDIS_PORT` | host port of Redis | dev |
+| `REDIS_PASSWORD` | Redis `requirepass` + `ConnectionStrings__Redis` | prod (required) |
+| `REDIS_MAXMEMORY` | Redis `maxmemory` (`allkeys-lru`) | prod (default `256mb`) |
+| `CACHE_KEY_PREFIX` | `Caching__KeyPrefix` | prod (default `dotnetbase:`) |
 | `API_PORT` | host port of API | prod |
 | `JWT_SECRET` | `JWT__Secret` | prod (required) |
 | `JWT_ISSUER` | `JWT__Issuer` | prod |

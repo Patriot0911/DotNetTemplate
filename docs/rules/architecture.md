@@ -30,6 +30,7 @@
 | Controller | `WebAPI/Controllers/<Feature>Controller.cs` |
 | SignalR hub / hub filter | `WebAPI/Realtime/Hubs/<Name>Hub.cs` / `WebAPI/Realtime/Filters/` ([realtime.md](realtime.md)) |
 | Hub client contract (server → client events) | `Application/Common/Realtime/I<Name>Client.cs` |
+| Cache key / group | `Application/Common/Caching/CacheKeys.<Group>.cs` ([../spec/components/caching.md](../spec/components/caching.md)) |
 | Host config (auth, swagger, ...) | `WebAPI/Configurations/` |
 
 ## Dependency injection

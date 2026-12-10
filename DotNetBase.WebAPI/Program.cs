@@ -27,7 +27,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddAuth(builder.Configuration);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
